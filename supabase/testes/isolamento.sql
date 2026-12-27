@@ -324,6 +324,68 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
+-- Mais garantias: reajustes, ajustes, auditoria e lista de masters
+-- ---------------------------------------------------------------------
+select public._como('00000000-0000-4000-8000-0000000000b1');
+
+do $$
+declare v_n int;
+begin
+  perform public._ok('B não vê reajustes de A', (select count(*) = 0 from public.reajustes));
+
+  update public.configuracoes set chave_pix = 'golpe'
+   where dono_id = '00000000-0000-4000-8000-0000000000a1';
+  get diagnostics v_n = row_count;
+  perform public._ok('B não altera os ajustes de A', v_n = 0);
+
+  update public.inquilinos set telefone = '11900000000'
+   where dono_id = '00000000-0000-4000-8000-0000000000a1';
+  get diagnostics v_n = row_count;
+  perform public._ok('B não altera inquilinos de A', v_n = 0);
+
+  begin
+    insert into public.auditoria (tabela, acao) values ('imoveis', 'delete');
+    perform public._ok('ninguém grava direto na auditoria', false);
+  exception when insufficient_privilege then
+    perform public._ok('ninguém grava direto na auditoria', true);
+  end;
+
+  begin
+    delete from public.auditoria;
+    get diagnostics v_n = row_count;
+    perform public._ok('ninguém apaga a auditoria', v_n = 0);
+  exception when insufficient_privilege then
+    perform public._ok('ninguém apaga a auditoria', true);
+  end;
+
+  begin
+    perform 1 from privado.masters;
+    perform public._ok('lista de masters é inacessível', false);
+  exception when insufficient_privilege then
+    perform public._ok('lista de masters é inacessível', true);
+  end;
+
+  begin
+    perform public.master_definir_situacao('00000000-0000-4000-8000-0000000000b1', 'ativo');
+    perform public._ok('dono não se promove pelo painel master', false);
+  exception when others then
+    perform public._ok('dono não se promove pelo painel master', true);
+  end;
+end $$;
+
+select public._como('00000000-0000-4000-8000-0000000000aa');
+
+do $$
+declare v_n int;
+begin
+  perform public._ok('master vê reajustes de A', (select count(*) > 0 from public.reajustes));
+  update public.configuracoes set chave_pix = 'x'
+   where dono_id = '00000000-0000-4000-8000-0000000000a1';
+  get diagnostics v_n = row_count;
+  perform public._ok('master não altera ajustes de donos', v_n = 0);
+end $$;
+
+-- ---------------------------------------------------------------------
 -- Dono bloqueado perde o acesso, inclusive de leitura
 -- ---------------------------------------------------------------------
 select public._como('00000000-0000-4000-8000-0000000000aa');

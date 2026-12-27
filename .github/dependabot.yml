@@ -9,6 +9,13 @@ updates:
       dependencias:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+    ignore:
+      # Tipos do Node acompanham a versão usada no servidor (Node 24).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # TypeScript 7 (compilador novo) só depois de o Next.js suportar oficialmente.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
