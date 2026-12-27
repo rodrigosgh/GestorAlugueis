@@ -21,13 +21,13 @@ export interface ContratoResumo {
   observacoes: string | null;
   unidade: { id: string; identificacao: string };
   imovel: { id: string; nome: string; tipo: TipoImovel };
-  inquilino: { id: string; nome: string; telefone: string | null };
+  inquilino: { id: string; nome: string; telefone: string | null; temCpf: boolean };
 }
 
 const SELECAO_CONTRATO = `id, data_inicio, data_fim, controle_desde, valor_aluguel, dia_vencimento, caucao,
   ultimo_reajuste_em, encerrado_em, observacoes,
   unidades(id, identificacao, imoveis(id, nome, tipo)),
-  inquilinos(id, nome, telefone)`;
+  inquilinos(id, nome, telefone, cpf_final)`;
 
 interface LinhaContrato {
   id: string;
@@ -41,7 +41,7 @@ interface LinhaContrato {
   encerrado_em: string | null;
   observacoes: string | null;
   unidades: { id: string; identificacao: string; imoveis: { id: string; nome: string; tipo: TipoImovel } | null } | null;
-  inquilinos: { id: string; nome: string; telefone: string | null } | null;
+  inquilinos: { id: string; nome: string; telefone: string | null; cpf_final: string | null } | null;
 }
 
 function mapearContrato(c: LinhaContrato): ContratoResumo {
@@ -58,7 +58,12 @@ function mapearContrato(c: LinhaContrato): ContratoResumo {
     observacoes: c.observacoes,
     unidade: { id: c.unidades?.id ?? "", identificacao: c.unidades?.identificacao ?? "" },
     imovel: c.unidades?.imoveis ?? { id: "", nome: "", tipo: "outro" },
-    inquilino: c.inquilinos ?? { id: "", nome: "", telefone: null },
+    inquilino: {
+      id: c.inquilinos?.id ?? "",
+      nome: c.inquilinos?.nome ?? "",
+      telefone: c.inquilinos?.telefone ?? null,
+      temCpf: Boolean(c.inquilinos?.cpf_final),
+    },
   };
 }
 
