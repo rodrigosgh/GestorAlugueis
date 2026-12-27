@@ -291,6 +291,52 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
+-- 2FA: com o fator ativado, só a sessão com código (aal2) acessa
+-- ---------------------------------------------------------------------
+reset role;
+insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at)
+values (gen_random_uuid(), '00000000-0000-4000-8000-0000000000a1', 'teste', 'totp', 'verified', now(), now());
+set local role authenticated;
+
+select set_config('request.jwt.claims', json_build_object(
+  'sub', '00000000-0000-4000-8000-0000000000a1', 'role', 'authenticated', 'aal', 'aal1')::text, true);
+
+do $$
+begin
+  perform public._ok('com 2FA ativo, sessão só com senha não lê imóveis', (select count(*) = 0 from public.imoveis));
+  perform public._ok('com 2FA ativo, sessão só com senha não lê pagamentos', (select count(*) = 0 from public.pagamentos));
+  perform public._ok('meu_acesso avisa que falta o código', (select precisa_2fa from public.meu_acesso()));
+  begin
+    insert into public.imoveis (nome) values ('Sem código');
+    perform public._ok('com 2FA ativo, sessão só com senha não grava', false);
+  exception when insufficient_privilege then
+    perform public._ok('com 2FA ativo, sessão só com senha não grava', true);
+  end;
+end $$;
+
+select set_config('request.jwt.claims', json_build_object(
+  'sub', '00000000-0000-4000-8000-0000000000a1', 'role', 'authenticated', 'aal', 'aal2')::text, true);
+
+do $$
+begin
+  perform public._ok('com o código (aal2) o dono lê os dados', (select count(*) = 1 from public.imoveis));
+  perform public._ok('com o código, meu_acesso não pede 2FA', (select not precisa_2fa from public.meu_acesso()));
+end $$;
+
+-- ---------------------------------------------------------------------
+-- Dono bloqueado perde o acesso, inclusive de leitura
+-- ---------------------------------------------------------------------
+select public._como('00000000-0000-4000-8000-0000000000aa');
+select public.master_definir_situacao('00000000-0000-4000-8000-0000000000b1', 'bloqueado');
+select public._como('00000000-0000-4000-8000-0000000000b1');
+
+do $$
+begin
+  perform public._ok('bloqueado não lê os próprios imóveis', (select count(*) = 0 from public.imoveis));
+  perform public._ok('bloqueado aparece como bloqueado', (select situacao = 'bloqueado' from public.meu_acesso()));
+end $$;
+
+-- ---------------------------------------------------------------------
 -- Visitante sem login não acessa nada
 -- ---------------------------------------------------------------------
 reset role;
