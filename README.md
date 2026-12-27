@@ -68,6 +68,12 @@ Variáveis de ambiente (ver `.env.example`):
 
 ## Publicação
 
+No ar em **https://gestoralugueis.vercel.app** (a página `/saude` responde `ok` quando a
+chave de criptografia está configurada).
+
+Para publicar do zero:
+
+
 1. Na Vercel: *Add New → Project → Import* `rodrigosgh/GestorAlugueis`
 2. Em *Environment Variables*, adicione `CHAVE_CRIPTOGRAFIA` (mesmo valor do `.env.local`)
 3. *Deploy*. Cada PR mesclado no `main` publica uma nova versão
