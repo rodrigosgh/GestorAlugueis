@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "db:testes": "node scripts/testes-banco.mjs",
-    "db:push": "supabase db push --remote"
+    "db:push": "supabase db push --remote",
+    "db:tipos": "supabase gen types --lang typescript --project-id hvovplavtlywlzleysgf > src/lib/supabase/tipos-banco.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
