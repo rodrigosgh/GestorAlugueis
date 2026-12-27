@@ -8,8 +8,15 @@ export function formatarMoeda(valor: number): string {
 }
 
 /** "2026-03-09" → "09/03/2026" (sem conversão de fuso horário). */
+/**
+ * "AAAA-MM-DD" vira "DD/MM/AAAA". Data e hora completas (registros do
+ * banco, em UTC) são convertidas antes para o horário de Brasília.
+ */
 export function formatarData(dataIso: string): string {
-  const [ano, mes, dia] = dataIso.slice(0, 10).split("-");
+  if (dataIso.length > 10) {
+    return new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo" }).format(new Date(dataIso));
+  }
+  const [ano, mes, dia] = dataIso.split("-");
   return `${dia}/${mes}/${ano}`;
 }
 

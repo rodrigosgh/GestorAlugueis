@@ -12,6 +12,8 @@ export const metadata: Metadata = {
   title: { default: "Gestor de Aluguéis", template: "%s · Gestor de Aluguéis" },
   description: "Imóveis, apartamentos, inquilinos e pagamentos de aluguel em um só lugar.",
   applicationName: "Gestor de Aluguéis",
+  icons: { icon: "/icone-192.png", apple: "/icone-apple.png" },
+  appleWebApp: { capable: true, title: "Aluguéis", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

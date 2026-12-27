@@ -39,3 +39,11 @@ describe("formatar", () => {
     expect(plural(3, "mês", "meses")).toBe("3 meses");
   });
 });
+
+describe("formatarData com horário", () => {
+  it("usa o dia de Brasília para registros em UTC", async () => {
+    const { formatarData } = await import("./formatar");
+    expect(formatarData("2026-12-27T01:30:00+00:00")).toBe("26/12/2026");
+    expect(formatarData("2026-12-27")).toBe("27/12/2026");
+  });
+});
