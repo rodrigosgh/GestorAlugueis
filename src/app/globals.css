@@ -1,26 +1,81 @@
 @import "tailwindcss";
 
+/*
+ * Visual pensado para leitura fácil, inclusive por pessoas mais velhas:
+ * letra base maior (18px), contraste alto, botões grandes e cores de
+ * situação sempre acompanhadas de texto (nunca só a cor).
+ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --fundo: #f6f7f9;
+  --cartao: #ffffff;
+  --texto: #1a1d23;
+  --texto-suave: #4b5260;
+  --borda: #d9dde4;
+  --marca: #1d5fbf;
+  --marca-escura: #164b98;
+  --marca-clara: #e8f0fc;
+  color-scheme: light;
+  /* Altura da barra de navegação inferior (somente no celular). */
+  --nav-inferior: calc(4.75rem + env(safe-area-inset-bottom));
+  font-size: 112.5%;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@media (min-width: 48rem) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --nav-inferior: 0px;
   }
 }
 
+@media print {
+  :root {
+    --nav-inferior: 0px;
+  }
+}
+
+@theme inline {
+  --color-fundo: var(--fundo);
+  --color-cartao: var(--cartao);
+  --color-texto: var(--texto);
+  --color-suave: var(--texto-suave);
+  --color-borda: var(--borda);
+  --color-marca: var(--marca);
+  --color-marca-escura: var(--marca-escura);
+  --color-marca-clara: var(--marca-clara);
+  --font-sans: var(--font-leitura);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: var(--font-leitura), Arial, Helvetica, sans-serif;
+  line-height: 1.5;
+  padding-bottom: var(--nav-inferior);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Foco sempre visível para quem navega pelo teclado. */
+:focus-visible {
+  outline: 3px solid var(--marca);
+  outline-offset: 2px;
+  border-radius: 0.375rem;
+}
+
+input,
+select,
+textarea {
+  font-size: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
