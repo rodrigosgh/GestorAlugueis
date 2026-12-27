@@ -5,13 +5,16 @@ import { Archive, ArchiveRestore, DoorOpen, KeyRound, Pencil, Trash2 } from "luc
 import { Anexos } from "@/components/Anexos";
 import { BotaoConfirmar } from "@/components/BotaoConfirmar";
 import { CartaoContrato } from "@/components/CartaoContrato";
+import { LinhaPagamento } from "@/components/LinhaPagamento";
 import { Alerta, CabecalhoPagina, Cartao, LinkBotao } from "@/components/ui";
 import { exigirUsuario } from "@/lib/auth";
 import { obterConfiguracao } from "@/lib/dados/configuracoes";
 import { obterUnidade } from "@/lib/dados/imoveis";
 import { contratosDaUnidade, reajustesDoContrato } from "@/lib/dados/inquilinos";
-import { tempoDecorrido } from "@/lib/datas";
+import { gerarCobrancas, pagamentosDoContrato } from "@/lib/dados/pagamentos";
+import { hoje, tempoDecorrido } from "@/lib/datas";
 import { formatarData, formatarMoeda } from "@/lib/formatar";
+import { paraLinha } from "@/lib/linhas";
 import { arquivarUnidade, excluirUnidade } from "../../imoveis/acoes";
 
 export const metadata: Metadata = { title: "Unidade" };
@@ -29,7 +32,14 @@ export default async function PaginaUnidade({ params, searchParams }: PageProps<
   ]);
   const ativo = contratos.find((c) => !c.encerradoEm);
   const anteriores = contratos.filter((c) => c.encerradoEm);
-  const reajustes = ativo ? await reajustesDoContrato(usuario.id, ativo.id) : [];
+  if (ativo) await gerarCobrancas();
+  const [reajustes, pagamentos] = ativo
+    ? await Promise.all([
+        reajustesDoContrato(usuario.id, ativo.id),
+        pagamentosDoContrato(usuario.id, ativo.id, configuracao, 12),
+      ])
+    : [[], []];
+  const dataHoje = hoje();
 
   return (
     <div className="flex flex-col gap-6">
@@ -71,6 +81,18 @@ export default async function PaginaUnidade({ params, searchParams }: PageProps<
             </LinkBotao>
           </Cartao>
         )
+      )}
+
+      {ativo && pagamentos.length > 0 && (
+        <section aria-labelledby="titulo-pagamentos" className="flex flex-col gap-3">
+          <h2 id="titulo-pagamentos" className="text-2xl font-bold">Pagamentos</h2>
+          <ul className="flex flex-col gap-3">
+            {pagamentos.map((p) => (
+              <LinhaPagamento key={p.id} dados={{ ...paraLinha(p, configuracao, dataHoje, { mostrarMes: true }),
+                titulo: `Aluguel de ${formatarData(p.competencia).slice(3)}` }} />
+            ))}
+          </ul>
+        </section>
       )}
 
       {anteriores.length > 0 && (
