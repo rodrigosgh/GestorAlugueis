@@ -250,3 +250,52 @@ export function Interruptor({
     </label>
   );
 }
+
+/** Campo de dinheiro: aceita "1.500,00" ou "1500" e mostra o "R$" fixo. */
+export function CampoMoeda({
+  rotulo,
+  dica,
+  className,
+  name,
+  defaultValue,
+  required,
+  id,
+}: {
+  rotulo: string;
+  dica?: string;
+  className?: string;
+  name: string;
+  defaultValue?: number | null;
+  required?: boolean;
+  id?: string;
+}) {
+  const idCampo = id ?? `campo-${name}`;
+  const valorInicial =
+    defaultValue == null
+      ? undefined
+      : defaultValue.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return (
+    <div className={juntar("flex flex-col gap-1.5", className)}>
+      <label htmlFor={idCampo} className="text-base font-bold">
+        {rotulo}
+        {required && <span className="text-red-700"> *</span>}
+      </label>
+      <div className="relative">
+        <span aria-hidden className="pointer-events-none absolute inset-y-0 left-4 flex items-center font-bold text-suave">
+          R$
+        </span>
+        <input
+          id={idCampo}
+          name={name}
+          inputMode="decimal"
+          placeholder="0,00"
+          defaultValue={valorInicial}
+          required={required}
+          autoComplete="off"
+          className={juntar(ESTILO_CAMPO, "pl-12")}
+        />
+      </div>
+      {dica && <p className="text-sm text-suave">{dica}</p>}
+    </div>
+  );
+}

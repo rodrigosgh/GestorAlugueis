@@ -1,12 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible } from "next/font/google";
+import { Lexend } from "next/font/google";
 import "./globals.css";
 
-// Fonte criada para máxima legibilidade (Braille Institute).
-const fonteLeitura = Atkinson_Hyperlegible({
+// Lexend: fonte criada para facilitar a leitura (letras largas e espaçadas).
+const fonteLeitura = Lexend({
   variable: "--font-leitura",
   subsets: ["latin"],
-  weight: ["400", "700"],
 });
 
 export const metadata: Metadata = {
